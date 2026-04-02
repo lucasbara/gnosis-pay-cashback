@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,37 +16,24 @@ export function App() {
   const [priceDrop, setPriceDrop] = useState(20)
   const [hasNft, setHasNft] = useState(false)
   const [sellGno, setSellGno] = useState(false)
-  const [marketReturn, setMarketReturn] = useState(10)
   const [period, setPeriod] = useState<"1" | "end" | "12">("end")
+
+  const marketReturn = 10
 
   const activePrice = livePrice ?? 0
   const daysUntilEnd = getDaysUntilEnd()
   const periodMonths = period === "1" ? 1 : period === "end" ? daysUntilEnd / 30.44 : 12
 
-  const allMetrics = useMemo(() => {
-    if (activePrice <= 0) return []
-    return TIERS.map((tier) =>
-      calculateTierMetrics(
-        tier,
-        activePrice,
-        monthlySpend,
-        priceDrop,
-        hasNft,
-        sellGno,
-        marketReturn,
-        periodMonths
+  const allMetrics = activePrice > 0
+    ? TIERS.map((tier) =>
+        calculateTierMetrics(tier, activePrice, monthlySpend, priceDrop, hasNft, sellGno, marketReturn, periodMonths)
       )
-    )
-  }, [activePrice, monthlySpend, priceDrop, hasNft, sellGno, marketReturn, periodMonths])
+    : []
 
-  const bestIdx = useMemo(() => {
-    if (allMetrics.length === 0) return -1
-    let best = 0
-    for (let i = 1; i < allMetrics.length; i++) {
-      if (allMetrics[i].netProfit > allMetrics[best].netProfit) best = i
-    }
-    return best
-  }, [allMetrics])
+  let bestIdx = -1
+  for (let i = 0; i < allMetrics.length; i++) {
+    if (bestIdx === -1 || allMetrics[i].netProfit > allMetrics[bestIdx].netProfit) bestIdx = i
+  }
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
